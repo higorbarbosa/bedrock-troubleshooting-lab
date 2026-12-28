@@ -1,4 +1,4 @@
-# Troubleshooting no Amazon Bedrock com CloudWatch, AWS X-Ray e Amazon Q Developer
+# Hands-on | Troubleshooting no Amazon Bedrock com CloudWatch, AWS X-Ray e Amazon Q Developer
 
 [English](README.md) · **TraceLens AI** · AIP-C01 · Task 2.5 · Skill 2.5.6
 
