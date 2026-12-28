@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>TraceLens AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#f3f6fa;color:#162740}header{display:flex;align-items:center;padding:19px 5%;background:#102338;color:white;gap:15px}header strong{font-size:23px}header i{font:800 25px monospace;color:#ffb449}header small{margin-left:auto;color:#b4cce2}main{width:90%;max-width:1490px;margin:32px auto}h1{font-size:36px;line-height:1.2;margin:5px 0 12px;letter-spacing:-1px}p{margin:5px 0 15px;color:#48617a}nav{display:flex;gap:24px;margin-bottom:24px;border-bottom:1px solid #ccd6df}button,select{cursor:pointer;font:inherit;color:#345474;border:0;background:none;font-weight:550;padding:11px 4px}nav button.on{border-bottom:4px solid #ec8d12;color:#101e33}select{background:white;border:1px solid #c8d4e1;border-radius:6px;padding:9px;max-width:90%}section,.card{background:white;border:1px solid #d8e1ec;border-radius:12px;overflow:hidden}section{margin:18px 0;padding:22px 26px}h2{font-size:21px;margin:0 0 12px}small,label,th{font-size:14px;letter-spacing:.7px;color:#56718a;text-transform:uppercase;font-weight:600}.cards,.pair{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.pair{grid-template-columns:1fr 1fr}.card{padding:17px 22px}.card b{font-size:28px;display:block}table{border-collapse:collapse;width:100%;text-align:left}td,th{padding:8px 14px;border-bottom:1px solid #e5eaf0}tr:last-child td{border:0}td button{color:#076c99;padding:0}tr:hover{background:#f5f9fc}.ok,.warn{color:#107367;background:#e3f7ef;border-radius:5px;font-size:15px;font-weight:600;padding:4px 9px}.warn{color:#924613;background:#fff0d7}code,pre{font:16px/1.6 ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap}pre{background:#eef4fa;padding:14px;max-height:210px;overflow:auto}aside{padding:16px 20px;background:#e3effa;border-left:4px solid #1d74b7;margin:16px 0}aside b{margin-right:12px}.bar{height:25px;background:#ebf0f5;position:relative;border-radius:4px;overflow:hidden}.bar div{background:#147e88;height:100%;position:absolute}.bar .orange{background:#e89326}.row{display:grid;grid-template-columns:205px auto 135px;align-items:center;gap:15px;margin:20px 0}.row b{text-align:right}.right{float:right}a{color:#086691}summary{cursor:pointer}
+@media(max-width:900px){.cards,.pair{grid-template-columns:1fr 1fr}.pair{display:block}nav{flex-wrap:wrap;gap:5px}section{overflow:auto}.row{grid-template-columns:120px auto 80px}header small{display:none}.right{float:none}main{width:95%}}
+</style>
+<header><i>◈</i><strong>TraceLens AI</strong> &nbsp; / &nbsp; Order support <small>us-east-1 &nbsp; · &nbsp; Offline evidence</small></header>
+<main><nav></nav><div id="view"></div></main>
+<script>
+const data=__RESULTS__, modes=['healthy','short','slow','invalid','denied','blocked','context','retry','timeout'].filter(k=>data[k]);
+const pages=['Incident dashboard','Scenario replay','Request inspector','Trace explorer','Control comparison'];
+const descriptions={
+healthy:['Reference request','Confirm the policy against the source. A complete sentence can still misstate a deadline.'],
+short:['Incomplete response','Check max_tokens. Increase the output limit from 5 to 125 and check the final sentence.'],
+slow:['Delayed response','The lab sleeps for 1.4 s before calling Bedrock. Compare preparation with the model round trip.'],
+invalid:['Invalid inference settings','Inspect the upstream HTTP status. Restore maxTokens to 125 before resubmitting.'],
+denied:['Missing permission','The isolated Denied role cannot invoke Nova Micro. Compare with the scoped Support role.'],
+blocked:['Policy intervention','COBALTTEST is a synthetic blocked product. Review the policy with its owner before changing it.'],
+context:['Excess input','The same shipping record appears 90 times. Deduplicate before constructing the prompt.'],
+retry:['Simulated throttling','The client simulates a backoff inside Lambda before the only real call. No Bedrock 429 occurred.'],
+timeout:['Function timeout','The handler waits 12 seconds against a 10-second limit. Confirm the timeout in the Lambda REPORT line.']};
+const fmt=v=>Number(v).toLocaleString('en-US'),esc=v=>String(v??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),card=(k,v)=>'<div class="card"><small>'+k+'</small><b>'+esc(v)+'</b></div>',cards=a=>'<div class="cards">'+a.map(x=>card(...x)).join('')+'</div>';
+function stats(list){let a=list.map(d=>d.clientMs).sort((a,b)=>a-b);return [['HTTP errors',list.filter(d=>d.status>=400).length+' / '+a.length],['p50 client',fmt(a[Math.ceil(a.length*.5)-1])+' ms'],['p95 client',fmt(a[Math.ceil(a.length*.95)-1])+' ms'],['Input / output tokens',list.reduce((a,d)=>a+d.inputTokens,0)+' / '+list.reduce((a,d)=>a+d.outputTokens,0)]]}
+function display(){
+ let [p,m]=location.hash.slice(1).split('/');p=Number(p)||0;if(!pages[p])p=0;if(!modes.includes(m))m=modes[0];
+ if(!m){document.querySelector('#view').textContent='No baseline. Run python3 lab.py baseline.';return}
+ document.title='TraceLens '+p+' '+m;
+ document.querySelector('nav').innerHTML=pages.map((title,i)=>'<button class="'+(p===i?'on':'')+'" onclick="location.hash=\''+i+'/'+m+'\'">'+title+'</button>').join('');
+ const d=data[m],fixed=data['fixed-'+m],a=modes.map(k=>data[k]),c=modes.map(k=>data['fixed-'+k]).filter(Boolean);
+ const state=r=>r.errorType!=='none'?r.errorType:r.stopReason;
+ let html='<small>TraceLens / '+pages[p]+'</small>';
+ if(!p){
+ html+='<h1>Incident dashboard</h1><p>Order 417 · One recorded request per scenario. Select a row to investigate the response.</p>'+cards(stats(a))+'<section><table><tr><th>Scenario</th><th>HTTP</th><th>Signal</th><th>Client</th><th>Bedrock call</th><th>Tokens in / out</th></tr>'+a.map(r=>'<tr><td><button onclick="location.hash=\'1/'+r.mode+'\'">'+descriptions[r.mode][0]+'</button></td><td>'+r.status+'</td><td><span class="'+(state(r)==='end_turn'?'ok':'warn')+'">'+esc(state(r))+'</span></td><td>'+fmt(r.clientMs)+' ms</td><td>'+(r.modelMs?r.modelMs+' ms':'—')+'</td><td>'+r.inputTokens+' / '+r.outputTokens+'</td></tr>').join('')+'</table></section>';
+ }else if(p===4){
+ html+='<h1>Incident mix vs. healthy controls</h1><p>Nearest-rank percentiles. These are small diagnostic samples, not production latency targets.</p><section><h2>Incident mix</h2>'+cards(stats(a))+'</section>';
+ if(c.length)html+='<section><h2>Healthy controls</h2>'+cards(stats(c))+'</section><aside>Each control sends the same standard request. A successful control does not prove a production fix.</aside>';else html+='<p>Run python3 lab.py fixed and rebuild this file.</p>';
+ }else{
+ html+='<select aria-label="Scenario" class="right" onchange="location.hash=\''+p+'/\'+this.value">'+modes.map(k=>'<option value="'+k+'" '+(k===m?'selected':'')+'>'+k+' · '+descriptions[k][0]+'</option>').join('')+'</select><h1>'+descriptions[m][0]+'</h1><p>POST /'+(m==='denied'?'denied':'support')+' · '+m+' · Amazon Nova Micro</p>'+cards([['API response','HTTP '+d.status],['Client time',fmt(d.clientMs)+' ms'],['Input / output tokens',d.inputTokens+' / '+d.outputTokens],['Trace sampled',d.sampled?'Yes':'No']]);
+ if(p===1)html+='<div class="pair"><section><h2>Recorded input</h2><pre>'+esc(d.prompt||'Request interrupted before inference.')+'</pre></section><section><h2>Recorded output</h2><span class="warn">'+esc(state(d))+'</span><p style="margin-top:18px">'+esc(d.answer||'No model response returned.')+'</p></section></div>';
+ if(p===2)html+='<section><h2>Request identifiers</h2><code>API Gateway &nbsp; '+esc(d.apiId)+'<br>Lambda &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; '+esc(d.requestId)+'<br>X-Ray &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; '+esc(d.traceId)+'</code></section><div class="pair"><section><h2>Response metadata</h2><code>stopReason &nbsp; '+esc(d.stopReason)+'<br>errorType &nbsp;&nbsp; '+esc(d.errorType)+'<br>Upstream error status &nbsp; '+esc(d.upstreamStatus)+'</code></section><section><h2>Usage</h2><code>Input tokens &nbsp; '+d.inputTokens+'<br>Output tokens &nbsp;'+d.outputTokens+'<br>Injected timing fault &nbsp; '+(d.simulation?'yes':'no')+'</code></section></div>';
+ if(p===3)html+='<section><h2>Client and handler timings</h2><p>Relative widths show elapsed time. Phase bars exclude SDK setup and network overhead.</p>'+[['Client',d.clientMs],['Preparation',d.preMs],['Converse round trip',d.modelMs]].map(([l,v],i)=>'<div class="row">'+l+'<div class="bar"><div class="'+(i===1?'orange':'')+'" style="width:'+100*v/d.clientMs+'%;left:'+(i===2?100*d.preMs/d.clientMs:0)+'%"></div></div><b>'+(v?fmt(v)+' ms':'—')+'</b></div>').join('')+'<code>Trace ID &nbsp; '+esc(d.traceId)+'</code><p>Use X-Ray for exact offsets. A dash indicates zero or no measurement.</p></section>';
+ html+='<aside><b>Investigation</b>'+descriptions[m][1]+'</aside>';
+ if(p===3 && d.sampled && /^1-[a-f0-9]{8}-[a-f0-9]{24}$/.test(d.traceId))html+='<p><a target="_blank" rel="noopener noreferrer" href="https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#xray:traces/'+d.traceId+'">Open trace in your AWS account</a> · Requires the original account and an unexpired trace.</p>';
+ if(fixed)html+='<p>Healthy control &nbsp; · &nbsp; HTTP '+fixed.status+' &nbsp; · &nbsp; '+esc(state(fixed))+' &nbsp; · &nbsp; '+fixed.clientMs+' ms</p>';
+ }
+ document.querySelector('#view').innerHTML=html;
+}
+window.onhashchange=display;display()
+</script></html>
