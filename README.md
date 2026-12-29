@@ -2,11 +2,13 @@
 
 [Português (Brasil)](README.pt-BR.md) · **TraceLens AI** · AIP-C01 · Task 2.5 · Skill 2.5.6
 
-Support teams rely on an order assistant to explain what happens after a customer reports a damaged delivery. The application looks up the return policy and drafts a short reply. An engineer on call needs to work out what happened between the customer clicking Send and seeing that reply.
+## Meet TraceLens AI
 
-In this exercise, the customer is asking about **order 417**. One answer ends at “Please notify our customer service”. Another request takes ten seconds and fails. Three different incidents produce the same HTTP 502. Where would you start if all you had was the request ID?
+TraceLens AI is a diagnostic lab for a support API. A customer sees a partial answer or an error message. The support team gets a request ID and has to work out what happened.
 
-We'll send the same synthetic case through an IAM-protected API, follow it into Lambda and Amazon Nova Micro, and compare the model's stop reason with the API status and the X-Ray timeline. By the end you'll be able to separate a policy decision, an inference error, and a timeout that happened before inference even started.
+We’ll investigate the fictional order 417. One reply ends halfway through a sentence. Another request takes ten seconds to fail. Three different incidents reach the customer as HTTP 502. Where would you start?
+
+You’ll reproduce the incidents and compare Lambda logs, X-Ray traces and the model’s stop reason. The local dashboard brings the evidence together so you can spot problems even when the API returned HTTP 200.
 
 **Plan for 35–50 minutes in us-east-1.** This lab stands on its own. The policy is embedded in a synthetic prompt. No order database, customer records or earlier lab is needed. To explore the [recorded requests](sample.json) without an AWS account, download this repository, run `python3 dashboard.py --sample` with Python 3.10+ and open `tracelens.html`. The viewer makes no AWS calls.
 
@@ -63,7 +65,9 @@ flowchart LR
 ├─ 📄 [`code/worker.py`](code/worker.py) — handles API requests<br>
 └─ 📄 [`code/notify.py`](code/notify.py) — adds diagnostic guidance
 
-☁️ **What gets created** · `lab.py deploy` — API Gateway exposes Lambda routes. CloudWatch alarms flag failures, EventBridge routes state changes and SNS accepts alerts on a topic without subscribers.
+☁️ **What will we create on AWS?**
+
+Deployment starts with `lab.py deploy`. API Gateway exposes Lambda routes. CloudWatch alarms flag failures, EventBridge routes state changes and SNS accepts alerts on a topic without subscribers.
 
 Run the following in CloudShell. The seven local tests use mocks and a loopback server. They make no AWS calls. The last command creates a uniquely named stack and saves its ID in `.run/id`.
 

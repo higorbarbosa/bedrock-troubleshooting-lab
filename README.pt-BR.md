@@ -2,11 +2,13 @@
 
 [English](README.md) · **TraceLens AI** · AIP-C01 · Task 2.5 · Skill 2.5.6
 
-Em uma loja virtual, a equipe de atendimento usa um assistente para explicar ao cliente o que acontece depois que ele comunica uma avaria na entrega. A aplicação consulta a política de devolução e prepara uma resposta curta. Quando alguém abre um chamado, cabe ao time de plantão descobrir o que aconteceu entre o envio da pergunta e a chegada da resposta.
+## Conhecendo o TraceLens AI
 
-Neste exercício, o cliente quer saber como resolver o problema do **pedido 417**. Uma das respostas termina em “Please notify our customer service”. Outra solicitação leva dez segundos e falha. Três incidentes diferentes retornam o mesmo HTTP 502. Se você recebesse apenas o identificador da requisição, por onde começaria?
+O TraceLens AI é um laboratório de diagnóstico para uma API de atendimento. O cliente vê uma resposta incompleta ou uma mensagem de erro. A equipe de suporte recebe o identificador da requisição e precisa descobrir o que aconteceu.
 
-Vamos enviar o mesmo caso fictício por uma API protegida pelo IAM, acompanhar a execução na Lambda e no Amazon Nova Micro e comparar o motivo de parada com o status da API e a linha do tempo do X-Ray. Ao final, você vai conseguir diferenciar uma decisão de segurança, um erro de inferência e um timeout que aconteceu antes mesmo de o modelo ser chamado.
+Vamos investigar o pedido fictício 417. Uma resposta termina no meio da frase e outra demora dez segundos antes de falhar. Três incidentes diferentes chegam ao cliente como HTTP 502. Por onde começar?
+
+Você vai reproduzir os incidentes e comparar os logs da Lambda, os rastros do X-Ray e o motivo pelo qual o modelo parou de gerar texto. O painel local reúne essas evidências para você identificar até as falhas que voltaram com HTTP 200.
 
 #### Conhecendo a estrutura do projeto
 
@@ -15,7 +17,9 @@ Vamos enviar o mesmo caso fictício por uma API protegida pelo IAM, acompanhar a
 ├─ 📄 [`code/worker.py`](code/worker.py) — processa chamadas da API<br>
 └─ 📄 [`code/notify.py`](code/notify.py) — acrescenta instruções de diagnóstico
 
-☁️ **O que será criado** · `lab.py deploy` — O API Gateway expõe rotas Lambda. Alarmes do CloudWatch sinalizam falhas, o EventBridge encaminha mudanças de estado e o SNS recebe alertas em um tópico sem assinantes.
+☁️ **O que vamos criar na AWS?**
+
+A implantação começa com `lab.py deploy`. O API Gateway expõe rotas Lambda. Alarmes do CloudWatch sinalizam falhas, o EventBridge encaminha mudanças de estado e o SNS recebe alertas em um tópico sem assinantes.
 
 **Reserve de 35 a 50 minutos em us-east-1.** O laboratório é independente. A política está no próprio prompt fictício. Você não precisa de banco de pedidos, dados de clientes ou outro laboratório. Para explorar as [requisições gravadas](sample.json) sem uma conta AWS, baixe o repositório, execute `python3 dashboard.py --sample` com Python 3.10 ou superior e abra `tracelens.html`. O painel funciona offline.
 
