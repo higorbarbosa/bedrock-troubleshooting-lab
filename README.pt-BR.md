@@ -8,6 +8,15 @@ Neste exercício, o cliente quer saber como resolver o problema do **pedido 417*
 
 Vamos enviar o mesmo caso fictício por uma API protegida pelo IAM, acompanhar a execução na Lambda e no Amazon Nova Micro e comparar o motivo de parada com o status da API e a linha do tempo do X-Ray. Ao final, você vai conseguir diferenciar uma decisão de segurança, um erro de inferência e um timeout que aconteceu antes mesmo de o modelo ser chamado.
 
+#### Conhecendo a estrutura do projeto
+
+📂 **bedrock-troubleshooting-lab/**<br>
+├─ 📄 [`code/stack.py`](code/stack.py) — define os cenários de incidentes<br>
+├─ 📄 [`code/worker.py`](code/worker.py) — processa chamadas da API<br>
+└─ 📄 [`code/notify.py`](code/notify.py) — acrescenta instruções de diagnóstico
+
+☁️ **O que será criado** · `lab.py deploy` — O API Gateway expõe rotas Lambda. Alarmes do CloudWatch sinalizam falhas, o EventBridge encaminha mudanças de estado e o SNS recebe alertas em um tópico sem assinantes.
+
 **Reserve de 35 a 50 minutos em us-east-1.** O laboratório é independente. A política está no próprio prompt fictício. Você não precisa de banco de pedidos, dados de clientes ou outro laboratório. Para explorar as [requisições gravadas](sample.json) sem uma conta AWS, baixe o repositório, execute `python3 dashboard.py --sample` com Python 3.10 ou superior e abra `tracelens.html`. O painel funciona offline.
 
 ![Três das nove requisições retornaram 502. Localize as duas respostas HTTP 200 que pararam por motivos diferentes.](images/panel-0-healthy.png)
@@ -61,6 +70,12 @@ Execute os comandos no CloudShell. Os sete testes locais usam simulações e um 
 ```bash
 git clone https://github.com/higorbarbosa/bedrock-troubleshooting-lab.git trace56
 cd trace56
+ls -1
+```
+
+Confira se a listagem inclui `code`. Se faltar, confira a pasta com `pwd` antes de continuar.
+
+```bash
 python3 -m unittest discover tests
 python3 lab.py deploy
 ```

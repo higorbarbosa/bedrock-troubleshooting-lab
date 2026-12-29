@@ -56,11 +56,26 @@ flowchart LR
 
 ### 1. Deploy an isolated support API
 
+#### Explore the project
+
+📂 **bedrock-troubleshooting-lab/**<br>
+├─ 📄 [`code/stack.py`](code/stack.py) — defines the incident scenarios<br>
+├─ 📄 [`code/worker.py`](code/worker.py) — handles API requests<br>
+└─ 📄 [`code/notify.py`](code/notify.py) — adds diagnostic guidance
+
+☁️ **What gets created** · `lab.py deploy` — API Gateway exposes Lambda routes. CloudWatch alarms flag failures, EventBridge routes state changes and SNS accepts alerts on a topic without subscribers.
+
 Run the following in CloudShell. The seven local tests use mocks and a loopback server. They make no AWS calls. The last command creates a uniquely named stack and saves its ID in `.run/id`.
 
 ```bash
 git clone https://github.com/higorbarbosa/bedrock-troubleshooting-lab.git trace56
 cd trace56
+ls -1
+```
+
+Check that the listing includes `code`. If it’s missing, check your directory with `pwd` before continuing.
+
+```bash
 python3 -m unittest discover tests
 python3 lab.py deploy
 ```
